@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy Property Advisory</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #1a1a1a; --charcoal: #2d2d2d; --mid: #6b6b6b;
+    --light: #b0b0b0; --cream: #f7f5f2; --white: #ffffff; --off: #f0ede8;
+    --gold: #c9a96e;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Montserrat', sans-serif; color: var(--black); background: var(--white); font-size: 15px; line-height: 1.7; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 60px 0;
+    background: transparent;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(26,26,26,0.97);
+    backdrop-filter: blur(10px);
+    padding: 16px 60px;
+    flex-direction: row; justify-content: space-between; align-items: center;
+  }
+
+  /* Logo centered */
+  .nav-logo-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    margin-bottom: 18px; transition: all 0.4s;
+  }
+  nav.scrolled .nav-logo-wrap { margin-bottom: 0; align-items: flex-start; }
+
+  .nav-logo-main {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px; font-weight: 600; letter-spacing: 0.22em;
+    color: var(--white); text-transform: uppercase;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.5);
+    transition: font-size 0.4s;
+  }
+  nav.scrolled .nav-logo-main { font-size: 18px; }
+
+  .nav-logo-tag {
+    font-size: 9px; font-weight: 300; letter-spacing: 0.38em;
+    color: rgba(255,255,255,0.6); text-transform: uppercase; margin-top: 4px;
+    transition: opacity 0.3s;
+  }
+  nav.scrolled .nav-logo-tag { opacity: 0.7; }
+
+  .nav-logo-line {
+    width: 60px; height: 1px; background: var(--gold); margin: 10px auto 0;
+    transition: width 0.4s;
+  }
+  nav.scrolled .nav-logo-line { width: 30px; margin: 4px 0 0; }
+
+  /* Tab bar */
+  .nav-tabs {
+    display: flex; gap: 0; list-style: none;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    width: 100%; justify-content: center;
+    transition: all 0.4s;
+  }
+  nav.scrolled .nav-tabs { border-top: none; width: auto; gap: 0; }
+
+  .nav-tabs li a {
+    display: block;
+    text-decoration: none; color: rgba(255,255,255,0.85);
+    font-size: 10px; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px 24px;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .nav-tabs li a::after {
+    content: ''; position: absolute; bottom: 0; left: 24px; right: 24px;
+    height: 2px; background: var(--gold);
+    transform: scaleX(0); transition: transform 0.25s;
+  }
+  .nav-tabs li a:hover { color: var(--white); }
+  .nav-tabs li a:hover::after { transform: scaleX(1); }
+  .nav-tabs li a.active { color: var(--white); }
+  .nav-tabs li a.active::after { transform: scaleX(1); }
+
+  /* CTA in tab bar */
+  .tab-cta a {
+    background: var(--gold) !important;
+    color: var(--black) !important;
+    font-weight: 600 !important;
+    padding: 10px 24px !important;
+    margin: 8px 0 8px 8px;
+    letter-spacing: 0.15em !important;
+  }
+  .tab-cta a::after { display: none !important; }
+  .tab-cta a:hover { background: #b8935a !important; }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sydney_Australia._(i).jpg/1920px-Sydney_Australia._(i).jpg');
+    background-size: cover; background-position: center 30%;
+    filter: brightness(0.55);
+    transform: scale(1.04);
+    animation: bgZoom 20s ease-in-out infinite alternate;
+  }
+  @keyframes bgZoom { from { transform: scale(1.04); } to { transform: scale(1.12); } }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.45) 60%, rgba(0,0,0,0.75) 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 24px; max-width: 780px;
+    animation: fadeUp 1.2s ease both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+
+  .hero-eyebrow {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.45em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 300; line-height: 1.1; color: var(--white);
+    margin-bottom: 24px;
+    text-shadow: 0 4px 32px rgba(0,0,0,0.4);
+  }
+  .hero h1 em { font-style: italic; color: rgba(255,255,255,0.85); }
+  .hero-sub {
+    font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.75);
+    max-width: 520px; margin: 0 auto 44px; line-height: 1.9;
+  }
+  .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-gold {
+    background: var(--gold); color: var(--black);
+    padding: 15px 38px; text-decoration: none;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
+    text-transform: uppercase; transition: background 0.2s;
+    display: inline-block;
+  }
+  .btn-gold:hover { background: #b8935a; }
+  .btn-ghost {
+    border: 1px solid rgba(255,255,255,0.55); color: var(--white);
+    padding: 15px 38px; text-decoration: none;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.22em;
+    text-transform: uppercase; transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.5); font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+  .hero-scroll-line { width: 1px; height: 40px; background: rgba(255,255,255,0.3); }
+
+  /* ─── PAGE SECTIONS ─── */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  /* ─── SHARED ─── */
+  section { padding: 96px 60px; }
+  .section-label {
+    font-size: 9px; font-weight: 600; letter-spacing: 0.38em;
+    text-transform: uppercase; color: var(--mid);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 14px;
+  }
+  .section-label::before { content: ''; width: 28px; height: 1px; background: var(--gold); }
+  h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 52px); font-weight: 300; line-height: 1.2; color: var(--black); }
+  h2 em { font-style: italic; }
+
+  /* ─── ABOUT US / WHO WE ARE ─── */
+  .about-hero { background: var(--cream); padding: 100px 60px 60px; }
+  .about-hero-inner { max-width: 860px; }
+  .about-hero-inner p { font-size: 15px; font-weight: 300; color: var(--mid); line-height: 2; margin: 28px 0; max-width: 680px; }
+
+  .about-pillars { background: var(--white); }
+  .pillars-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 56px; }
+  .pillar { background: var(--cream); padding: 48px 36px; }
+  .pillar-num { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; color: var(--off); line-height: 1; margin-bottom: 20px; }
+  .pillar h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 400; color: var(--black); margin-bottom: 14px; }
+  .pillar p { font-size: 13px; font-weight: 300; color: var(--mid); line-height: 1.9; }
+
+  /* ─── OUR TEAM ─── */
+  .team-section { background: var(--white); }
+  .team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; margin-top: 60px; }
+  .team-card { background: var(--cream); overflow: hidden; }
+  .team-photo {
+    width: 100%; aspect-ratio: 3/4;
+    background: var(--off); display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .team-avatar {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px; font-weight: 300; color: var(--light);
+  }
+  .team-info { padding: 28px 28px 32px; }
+  .team-info h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--black); margin-bottom: 4px; }
+  .team-info .role { font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+  .team-info p { font-size: 12px; font-weight: 300; color: var(--mid); line-height: 1.85; }
+
+  /* ─── FOR SALE ─── */
+  .sale-hero { background: var(--black); padding: 100px 60px 60px; }
+  .sale-hero h2 { color: var(--white); }
+  .sale-hero p { font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.55); max-width: 560px; margin: 20px 0 0; line-height: 1.9; }
+  .listings { background: var(--cream); }
+  .listings-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 56px; }
+  .listing-card { background: var(--white); overflow: hidden; transition: transform 0.2s; }
+  .listing-card:hover { transform: translateY(-4px); }
+  .listing-img { width: 100%; aspect-ratio: 4/3; background: var(--off); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .listing-badge { position: absolute; top: 16px; left: 16px; background: var(--gold); color: var(--black); font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; padding: 5px 12px; }
+  .listing-icon { font-size: 48px; color: var(--off); }
+  .listing-info { padding: 24px; }
+  .listing-price { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 500; color: var(--black); margin-bottom: 6px; }
+  .listing-addr { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--mid); text-transform: uppercase; margin-bottom: 14px; }
+  .listing-meta { display: flex; gap: 18px; }
+  .listing-meta span { font-size: 11px; font-weight: 300; color: var(--mid); }
+  .listing-meta span b { font-weight: 600; color: var(--black); }
+
+  /* ─── CAREERS ─── */
+  .careers-hero { background: var(--cream); padding: 100px 60px 60px; }
+  .careers-hero p { font-size: 14px; font-weight: 300; color: var(--mid); max-width: 580px; margin: 20px 0 36px; line-height: 1.9; }
+  .roles { background: var(--white); }
+  .roles-list { margin-top: 56px; display: flex; flex-direction: column; gap: 0; }
+  .role-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--off); transition: padding 0.2s; cursor: pointer; }
+  .role-item:first-child { border-top: 1px solid var(--off); }
+  .role-item:hover { padding-left: 12px; }
+  .role-item h4 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--black); margin-bottom: 6px; }
+  .role-item p { font-size: 12px; font-weight: 300; color: var(--mid); }
+  .role-type { font-size: 9px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold); padding: 6px 14px; white-space: nowrap; }
+
+  /* ─── CONTACT ─── */
+  .contact-hero { background: var(--black); padding: 100px 60px 60px; }
+  .contact-hero h2 { color: var(--white); }
+  .contact-hero p { font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.55); max-width: 520px; margin: 20px 0 0; line-height: 1.9; }
+  .contact-body { background: var(--cream); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 60px; }
+  .contact-form { display: flex; flex-direction: column; gap: 18px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group label { font-size: 9px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: var(--mid); }
+  .form-group input, .form-group select, .form-group textarea {
+    border: 1px solid rgba(0,0,0,0.12); background: var(--white);
+    padding: 14px 16px; font-family: 'Montserrat', sans-serif;
+    font-size: 13px; font-weight: 300; color: var(--black);
+    outline: none; transition: border-color 0.2s; resize: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+  .contact-details h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--black); margin-bottom: 28px; }
+  .detail-item { margin-bottom: 28px; }
+  .detail-label { font-size: 9px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .detail-val { font-size: 14px; font-weight: 300; color: var(--charcoal); line-height: 1.7; }
+  .btn-primary { background: var(--black); color: var(--white); padding: 15px 36px; text-decoration: none; font-size: 10px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; transition: background 0.2s; display: inline-block; border: none; cursor: pointer; font-family: 'Montserrat', sans-serif; }
+  .btn-primary:hover { background: var(--charcoal); }
+
+  /* ─── FOOTER ─── */
+  footer { background: var(--black); color: rgba(255,255,255,0.4); padding: 48px 60px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
+  .footer-tag { font-size: 8px; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-top: 5px; }
+  .footer-line { width: 1px; height: 40px; background: rgba(255,255,255,0.1); }
+  footer p { font-size: 11px; letter-spacing: 0.08em; }
+
+  @media(max-width:900px){
+    nav{padding:20px 20px 0;}
+    nav.scrolled{padding:14px 20px;}
+    .nav-logo-main{font-size:22px;}
+    nav.scrolled .nav-logo-main{font-size:15px;}
+    .nav-tabs{overflow-x:auto; justify-content:flex-start;}
+    .nav-tabs li a{padding:12px 16px; font-size:9px;}
+    section{padding:60px 24px;}
+    .about-hero,.sale-hero,.careers-hero,.contact-hero{padding:80px 24px 48px;}
+    .pillars-grid,.team-grid,.listings-grid{grid-template-columns:1fr;}
+    .contact-grid,.form-row{grid-template-columns:1fr;}
+    footer{flex-direction:column;gap:20px;text-align:center;}
+    .footer-line{width:60px;height:1px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav id="mainNav">
+  <div class="nav-logo-wrap">
+    <div class="nav-logo-main">Legacy Property Advisory</div>
+    <div class="nav-logo-tag">Strategy &nbsp;·&nbsp; Wealth &nbsp;·&nbsp; Lifestyle</div>
+    <div class="nav-logo-line"></div>
+  </div>
+  <ul class="nav-tabs" id="navTabs">
+    <li><a href="#" class="active" data-page="home">Home</a></li>
+    <li><a href="#" data-page="about">About Us</a></li>
+    <li><a href="#" data-page="team">Our Team</a></li>
+    <li><a href="#" data-page="sale">For Sale</a></li>
+    <li><a href="#" data-page="careers">Careers</a></li>
+    <li class="tab-cta"><a href="#" data-page="contact">Contact Us</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HOME ═══ -->
+<div class="page-section active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Sydney's Premier Property Advisory</div>
+      <h1>Property decisions<br>made <em>personally</em><br>for you.</h1>
+      <p class="hero-sub">Tailored property strategy for first home buyers, investors, and downsizers across Sydney's most sought-after suburbs.</p>
+      <div class="hero-btns">
+        <a href="#" class="btn-gold" data-page="contact">Book a Free Consultation</a>
+        <a href="#" class="btn-ghost" data-page="about">Learn More</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      Scroll
+    </div>
+  </div>
+
+  <!-- Who we help -->
+  <section style="background:var(--cream);">
+    <div class="section-label">Who We Help</div>
+    <h2>Tailored advice for <em>every stage</em> of life.</h2>
+    <div class="pillars-grid" style="margin-top:56px;">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <h3>First Home Buyers</h3>
+        <p>Navigating the Sydney market for the first time can feel overwhelming. We guide you through every step — from understanding your budget to securing the right home with confidence.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <h3>Investors</h3>
+        <p>Building lasting wealth through property requires strategy and local knowledge. We help investors identify high-potential opportunities and grow a portfolio aligned to their goals.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <h3>Downsizers</h3>
+        <p>A new chapter deserves a smooth transition. We help you find the right property that suits your lifestyle — simplifying the move without compromising on quality or location.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services strip -->
+  <section style="background:var(--black); padding:80px 60px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
+      <div>
+        <div class="section-label" style="color:rgba(255,255,255,0.4);"><span style="display:none"></span>Our Services</div>
+        <h2 style="color:var(--white);">We help you buy,<br>sell, <em>and invest.</em></h2>
+        <p style="font-size:13px;font-weight:300;color:rgba(255,255,255,0.5);line-height:1.9;margin-top:20px;max-width:400px;">End-to-end advisory built around you — not a one-size-fits-all approach.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0;">
+        <div style="padding:24px 0;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--white);">Buying Advisory</div>
+            <div style="font-size:12px;font-weight:300;color:rgba(255,255,255,0.4);margin-top:4px;">Search, due diligence & negotiation</div>
+          </div>
+          <span style="color:var(--gold);font-size:20px;">→</span>
+        </div>
+        <div style="padding:24px 0;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--white);">Selling Strategy</div>
+            <div style="font-size:12px;font-weight:300;color:rgba(255,255,255,0.4);margin-top:4px;">Positioning, timing & campaign oversight</div>
+          </div>
+          <span style="color:var(--gold);font-size:20px;">→</span>
+        </div>
+        <div style="padding:24px 0;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--white);">Investment Advisory</div>
+            <div style="font-size:12px;font-weight:300;color:rgba(255,255,255,0.4);margin-top:4px;">Portfolio planning & wealth strategy</div>
+          </div>
+          <span style="color:var(--gold);font-size:20px;">→</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ ABOUT US ═══ -->
+<div class="page-section" id="page-about">
+  <div class="about-hero" style="padding-top:140px;">
+    <div class="about-hero-inner">
+      <div class="section-label">About Legacy</div>
+      <h2>More than an agency —<br><em>a trusted advisor.</em></h2>
+      <p>Legacy Property Advisory was founded on a simple belief: that everyone deserves independent, honest, and deeply personalised property advice. Too often, buyers and sellers are guided by incentives that don't align with their own. We do things differently.</p>
+      <p>Based in Sydney and specialising across the North Shore and Eastern Suburbs, we bring deep local expertise together with a genuine commitment to your best outcome. Whether you're buying your first home, growing an investment portfolio, or downsizing to your next chapter — we're here to make that process clear, calm, and rewarding.</p>
+    </div>
+  </div>
+  <div class="about-pillars">
+    <section>
+      <div class="section-label">Our Values</div>
+      <h2>What we <em>stand for.</em></h2>
+      <div class="pillars-grid">
+        <div class="pillar">
+          <div class="pillar-num">I</div>
+          <h3>Independence</h3>
+          <p>We are entirely independent. Our advice is never influenced by commissions, developer relationships, or third-party incentives. Only your best interests guide us.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">II</div>
+          <h3>Personalisation</h3>
+          <p>Every client is different. We take the time to understand your goals, your timeline, and your lifestyle before we ever make a recommendation.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-num">III</div>
+          <h3>Excellence</h3>
+          <p>We believe in doing fewer things exceptionally well. We limit our client engagements deliberately so that every client receives our full focus and care.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══ OUR TEAM ═══ -->
+<div class="page-section" id="page-team">
+  <section class="team-section" style="padding-top:140px;">
+    <div class="section-label">Our People</div>
+    <h2>Meet the team <em>behind Legacy.</em></h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-photo"><div class="team-avatar">JL</div></div>
+        <div class="team-info">
+          <h3>James Lancaster</h3>
+          <div class="role">Founder & Principal Advisor</div>
+          <p>With over 18 years advising clients across Sydney's most prestigious suburbs, James brings unrivalled market knowledge and a calm, measured approach to every engagement.</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-photo"><div class="team-avatar">SR</div></div>
+        <div class="team-info">
+          <h3>Sophie Rafferty</h3>
+          <div class="role">Senior Property Strategist</div>
+          <p>Sophie specialises in investment portfolio strategy and first home buyer guidance. Her data-driven approach and warm communication style make complex decisions feel straightforward.</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-photo"><div class="team-avatar">MC</div></div>
+        <div class="team-info">
+          <h3>Marcus Chen</h3>
+          <div class="role">Buyer's Advocate — Eastern Suburbs</div>
+          <p>Marcus is our Eastern Suburbs specialist with a network second to none. He consistently secures off-market opportunities for clients that others simply can't access.</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-photo"><div class="team-avatar">EW</div></div>
+        <div class="team-info">
+          <h3>Eleanor Walsh</h3>
+          <div class="role">Buyer's Advocate — North Shore</div>
+          <p>Eleanor brings a decade of North Shore expertise to every search. Her meticulous due diligence and strong negotiation skills consistently deliver outstanding results.</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-photo"><div class="team-avatar">TP</div></div>
+        <div class="team-info">
+          <h3>Tom Papadopoulos</h3>
+          <div class="role">Research & Market Analysis</div>
+          <p>Tom is the analytical backbone of Legacy. His detailed suburb-level research underpins every strategic recommendation we make, ensuring advice is always grounded in data.</p>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="team-photo"><div class="team-avatar">AK</div></div>
+        <div class="team-info">
+          <h3>Amara Kim</h3>
+          <div class="role">Client Experience Manager</div>
+          <p>Amara ensures every client interaction is seamless from the first call to settlement day. She is the warm, steady constant throughout your Legacy journey.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══ FOR SALE ═══ -->
+<div class="page-section" id="page-sale">
+  <div class="sale-hero" style="padding-top:140px;">
+    <div class="section-label" style="color:rgba(255,255,255,0.4);">Current Listings</div>
+    <h2>Properties <em>for sale.</em></h2>
+    <p>A curated selection of exceptional homes across Sydney's North Shore and Eastern Suburbs. Contact us to arrange a private inspection.</p>
+  </div>
+  <div class="listings">
+    <section>
+      <div class="section-label">Featured Properties</div>
+      <h2>On the <em>market now.</em></h2>
+      <div class="listings-grid">
+        <div class="listing-card">
+          <div class="listing-img">
+            <div class="listing-badge">For Sale</div>
+            <div class="listing-icon">⌂</div>
+          </div>
+          <div class="listing-info">
+            <div class="listing-price">$4,200,000</div>
+            <div class="listing-addr">12 Kirribilli Ave, Kirribilli NSW 2061</div>
+            <div class="listing-meta">
+              <span><b>4</b> Bed</span>
+              <span><b>3</b> Bath</span>
+              <span><b>2</b> Car</span>
+              <span><b>620m²</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="listing-card">
+          <div class="listing-img">
+            <div class="listing-badge">Auction</div>
+            <div class="listing-icon">⌂</div>
+          </div>
+          <div class="listing-info">
+            <div class="listing-price">$2,850,000+</div>
+            <div class="listing-addr">7 Ramsgate Ave, Bondi Beach NSW 2026</div>
+            <div class="listing-meta">
+              <span><b>3</b> Bed</span>
+              <span><b>2</b> Bath</span>
+              <span><b>1</b> Car</span>
+              <span><b>310m²</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="listing-card">
+          <div class="listing-img">
+            <div class="listing-badge">Off-Market</div>
+            <div class="listing-icon">⌂</div>
+          </div>
+          <div class="listing-info">
+            <div class="listing-price">$6,750,000</div>
+            <div class="listing-addr">22 Hopetoun Ave, Mosman NSW 2088</div>
+            <div class="listing-meta">
+              <span><b>5</b> Bed</span>
+              <span><b>4</b> Bath</span>
+              <span><b>3</b> Car</span>
+              <span><b>980m²</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:48px;text-align:center;">
+        <p style="font-size:13px;font-weight:300;color:var(--mid);margin-bottom:24px;">Looking for something specific? We have access to off-market opportunities not listed here.</p>
+        <a href="#" class="btn-primary" data-page="contact">Enquire About Properties</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══ CAREERS ═══ -->
+<div class="page-section" id="page-careers">
+  <div class="careers-hero" style="padding-top:140px;">
+    <div class="section-label">Join Legacy</div>
+    <h2>Build your career<br>with <em>purpose.</em></h2>
+    <p>We're always looking for exceptional people who share our commitment to independence, excellence, and genuine care for clients. Legacy is a small team where your contribution matters — and where you grow alongside a business that truly values quality over quantity.</p>
+    <a href="#" class="btn-primary" data-page="contact">Express Your Interest</a>
+  </div>
+  <div class="roles">
+    <section>
+      <div class="section-label">Open Roles</div>
+      <h2>Current <em>opportunities.</em></h2>
+      <div class="roles-list">
+        <div class="role-item">
+          <div>
+            <h4>Buyer's Advocate — Inner West</h4>
+            <p>Expanding into the Inner West, we're seeking an experienced advocate with strong local relationships and a client-first mindset.</p>
+          </div>
+          <div class="role-type">Full-Time</div>
+        </div>
+        <div class="role-item">
+          <div>
+            <h4>Property Research Analyst</h4>
+            <p>Support our advisory team with detailed market analysis, suburb reports, and investment modelling. Strong Excel and data skills required.</p>
+          </div>
+          <div class="role-type">Full-Time</div>
+        </div>
+        <div class="role-item">
+          <div>
+            <h4>Client Services Coordinator</h4>
+            <p>A detail-oriented role supporting our client experience — scheduling, communications, and ensuring every touchpoint feels effortless.</p>
+          </div>
+          <div class="role-type">Part-Time</div>
+        </div>
+        <div class="role-item">
+          <div>
+            <h4>Graduate Property Advisor</h4>
+            <p>A structured 12-month programme for a high-achieving graduate to learn the full advisory process from the ground up. Mentorship provided.</p>
+          </div>
+          <div class="role-type">Graduate</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══ CONTACT ═══ -->
+<div class="page-section" id="page-contact">
+  <div class="contact-hero" style="padding-top:140px;">
+    <div class="section-label" style="color:rgba(255,255,255,0.4);">Get in Touch</div>
+    <h2 style="color:var(--white);">Let's start a<br><em>conversation.</em></h2>
+    <p>Every great property decision begins with an honest conversation. Book your complimentary consultation and let's talk about what's possible for you.</p>
+  </div>
+  <div class="contact-body">
+    <section>
+      <div class="contact-grid">
+        <div>
+          <div class="section-label">Send Us a Message</div>
+          <h2 style="margin-bottom:36px;font-size:32px;">How can we <em>help?</em></h2>
+          <div class="contact-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" placeholder="James">
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" placeholder="Lancaster">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" placeholder="hello@example.com">
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" placeholder="+61 4XX XXX XXX">
+            </div>
+            <div class="form-group">
+              <label>I am interested in</label>
+              <select>
+                <option>Buying a Property</option>
+                <option>Selling a Property</option>
+                <option>Investment Strategy</option>
+                <option>Downsizing</option>
+                <option>General Enquiry</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Message</label>
+              <textarea rows="5" placeholder="Tell us a little about what you're looking for..."></textarea>
+            </div>
+            <div>
+              <button class="btn-primary">Send Enquiry</button>
+            </div>
+          </div>
+        </div>
+        <div class="contact-details">
+          <div class="section-label">Our Details</div>
+          <h3>Visit or <em>call us.</em></h3>
+          <div style="height:1px;background:var(--off);margin:28px 0 32px;"></div>
+          <div class="detail-item">
+            <div class="detail-label">Office Address</div>
+            <div class="detail-val">Level 12, 1 Pacific Highway<br>North Sydney NSW 2060</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Phone</div>
+            <div class="detail-val">+61 2 0000 0000</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Email</div>
+            <div class="detail-val">hello@legacypropertyadvisory.com.au</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Office Hours</div>
+            <div class="detail-val">Monday – Friday: 8:30am – 5:30pm<br>Saturday: 9:00am – 1:00pm<br>Sunday: By appointment only</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div>
+    <div class="footer-logo">Legacy Property Advisory</div>
+    <div class="footer-tag">Strategy &nbsp;·&nbsp; Wealth &nbsp;·&nbsp; Lifestyle</div>
+  </div>
+  <div class="footer-line"></div>
+  <p>© 2025 Legacy Property Advisory. Sydney, Australia.</p>
+</footer>
+
+<script>
+  // ── Tab navigation ──
+  const tabs = document.querySelectorAll('[data-page]');
+  const sections = document.querySelectorAll('.page-section');
+
+  function showPage(page) {
+    sections.forEach(s => s.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) { target.classList.add('active'); window.scrollTo(0, 0); }
+    document.querySelectorAll('.nav-tabs a').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === page);
+    });
+  }
+
+  tabs.forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      showPage(a.dataset.page);
+    });
+  });
+
+  // ── Scroll: nav style ──
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+</script>
+</body>
+</html>
